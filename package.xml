@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>bno08x_rvc</name>
+  <version>0.1.0</version>
+  <description>Driver for the BNO080/BNO085/BNO086 IMU in UART-RVC mode: publishes sensor_msgs/Imu from one serial wire.</description>
+  <maintainer email="BeskarCode@users.noreply.github.com">BeskarCode</maintainer>
+  <license>MIT</license>
+  <url type="repository">https://github.com/BeskarCode/bno08x_rvc</url>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <test_depend>ament_cmake_gtest</test_depend>
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>python3-pytest</test_depend>
+  <test_depend>rclpy</test_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

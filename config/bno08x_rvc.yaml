@@ -1,0 +1,10 @@
+/**:
+  ros__parameters:
+    port: /dev/ttyUSB0
+    frame_id: imu_link
+    publish_hz: 100.0                  # the chip always sends 100 frames a second; 50 = every other one
+    estimate_angular_velocity: false   # RVC sends no gyroscope: true works it out from the orientation
+    orientation_stddev: 0.01           # rad
+    angular_velocity_stddev: 0.02      # rad/s, only when it is estimated
+    linear_acceleration_stddev: 0.05   # m/s^2
+    reconnect_sec: 5.0
