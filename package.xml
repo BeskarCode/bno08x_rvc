@@ -5,7 +5,9 @@
   <description>Driver for the BNO080/BNO085/BNO086 IMU in UART-RVC mode: publishes sensor_msgs/Imu from one serial wire.</description>
   <maintainer email="BeskarCode@users.noreply.github.com">BeskarCode</maintainer>
   <license>MIT</license>
+  <url type="website">https://github.com/BeskarCode/bno08x_rvc</url>
   <url type="repository">https://github.com/BeskarCode/bno08x_rvc</url>
+  <url type="bugtracker">https://github.com/BeskarCode/bno08x_rvc/issues</url>
   <buildtool_depend>ament_cmake</buildtool_depend>
   <depend>rclcpp</depend>
   <depend>sensor_msgs</depend>

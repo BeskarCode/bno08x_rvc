@@ -1,0 +1,41 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ROS ${{ matrix.ros }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ros: [jazzy, lyrical]
+    container: ros:${{ matrix.ros }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: src/bno08x_rvc
+      - name: Dependencies
+        run: |
+          apt-get update
+          rosdep update
+          rosdep install --from-paths src --ignore-src -y
+      - name: Build
+        run: |
+          source /opt/ros/${{ matrix.ros }}/setup.bash
+          colcon build --event-handlers console_direct+ --cmake-args -DCMAKE_CXX_FLAGS=-Werror
+      - name: Test
+        run: |
+          source /opt/ros/${{ matrix.ros }}/setup.bash
+          colcon test --event-handlers console_direct+
+          colcon test-result --all --verbose
