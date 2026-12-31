@@ -33,10 +33,15 @@ private:
   int bad_ = 0;
 };
 
-/** (x, y, z, w) for yaw about z, then pitch about y, then roll about x (ROS order). */
+/** (x, y, z, w) from the chip's angles: Rz(yaw) * Rx(pitch) * Ry(roll). In RVC mode the chip calls pitch the
+    turn about its x axis and roll the one about y, not the usual ROS names: with them the other way round
+    the orientation does not agree with the acceleration of the same frame. */
 std::array<double, 4> quaternion(double yaw_deg, double pitch_deg, double roll_deg);
 
 /** Body turn rate (rad/s, x y z) that takes orientation a to b in dt seconds. */
 std::array<double, 3> body_rate(const std::array<double, 4> & a, const std::array<double, 4> & b, double dt);
+
+/** What a sensor at rest in orientation q (x y z w) measures because of gravity: m/s^2, x y z. */
+std::array<double, 3> gravity(const std::array<double, 4> & q);
 
 }  // namespace bno08x_rvc

@@ -80,7 +80,7 @@ TEST(Rvc, HeaderBytesInsideTheData)
 TEST(Quaternion, OneAxisAtATime)
 {
   const double h = std::sqrt(0.5);
-  auto z = bno08x_rvc::quaternion(90, 0, 0), y = bno08x_rvc::quaternion(0, 90, 0), x = bno08x_rvc::quaternion(0, 0, 90);
+  auto z = bno08x_rvc::quaternion(90, 0, 0), x = bno08x_rvc::quaternion(0, 90, 0), y = bno08x_rvc::quaternion(0, 0, 90);
   EXPECT_NEAR(z[2], h, 1e-12);
   EXPECT_NEAR(y[1], h, 1e-12);
   EXPECT_NEAR(x[0], h, 1e-12);
@@ -95,14 +95,43 @@ TEST(BodyRate, EachAxisAndTheShortWayRound)
   auto w = body_rate(quaternion(179.5, 0, 0), quaternion(-179.5, 0, 0), 0.01);
   EXPECT_NEAR(w[2], 100 * deg, 1e-9);
   w = body_rate(quaternion(0, 10, 0), quaternion(0, 9, 0), 0.01);
-  EXPECT_NEAR(w[1], -100 * deg, 1e-9);
+  EXPECT_NEAR(w[0], -100 * deg, 1e-9);
   w = body_rate(quaternion(0, 0, 10), quaternion(0, 0, 11), 0.01);
-  EXPECT_NEAR(w[0], 100 * deg, 1e-9);
-  // on its side (roll 90), a turn about the world's vertical is about the body's y
-  w = body_rate(quaternion(0, 0, 90), quaternion(1, 0, 90), 0.01);
+  EXPECT_NEAR(w[1], 100 * deg, 1e-9);
+  // on its side (90 degrees about x), a turn about the world's vertical is about the body's y
+  w = body_rate(quaternion(0, 90, 0), quaternion(1, 90, 0), 0.01);
   EXPECT_NEAR(w[1], 100 * deg, 1e-9);
   EXPECT_NEAR(w[2], 0, 1e-9);
   w = body_rate(quaternion(5, 5, 5), quaternion(5, 5, 5), 0.01);
   EXPECT_NEAR(w[0], 0, 1e-9);
   EXPECT_EQ(body_rate(quaternion(0, 0, 0), quaternion(9, 0, 0), 0.0)[2], 0.0);
+}
+
+TEST(Gravity, FlatAndTilted)
+{
+  using bno08x_rvc::gravity;
+  using bno08x_rvc::quaternion;
+  const double g = 9.80665;
+  auto a = gravity(quaternion(77, 0, 0));          // flat, whatever the heading: all in z
+  EXPECT_NEAR(a[0], 0, 1e-9);
+  EXPECT_NEAR(a[1], 0, 1e-9);
+  EXPECT_NEAR(a[2], g, 1e-9);
+  EXPECT_NEAR(gravity(quaternion(0, 90, 0))[1], g, 1e-9);
+  EXPECT_NEAR(gravity(quaternion(0, 0, 90))[0], -g, 1e-9);
+}
+
+// Which angle is about which axis, from frames of a sensor at rest: what gravity should give, and what it measured
+TEST(Gravity, AgreesWithTheAccelerationOfTheSameFrame)
+{
+  using bno08x_rvc::gravity;
+  using bno08x_rvc::quaternion;
+  const double mg = bno08x_rvc::G_PER_MG;
+  auto a = gravity(quaternion(0.01, -1.10, 20.85));        // the datasheet's example
+  EXPECT_NEAR(a[0], -371 * mg, 0.5);
+  EXPECT_NEAR(a[1], -20 * mg, 0.5);
+  EXPECT_NEAR(a[2], 977 * mg, 0.5);
+  a = gravity(quaternion(0.2, 3.1, -179.5));               // our BNO085, upside down
+  EXPECT_NEAR(a[0], 0.09, 0.1);
+  EXPECT_NEAR(a[1], 0.56, 0.1);
+  EXPECT_NEAR(a[2], -9.81, 0.1);
 }

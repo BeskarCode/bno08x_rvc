@@ -86,13 +86,12 @@ std::vector<Sample> RvcParser::feed(const uint8_t * data, size_t n)
 
 std::array<double, 4> quaternion(double yaw_deg, double pitch_deg, double roll_deg)
 {
-  double cy = std::cos(yaw_deg * DEG / 2), sy = std::sin(yaw_deg * DEG / 2);
-  double cp = std::cos(pitch_deg * DEG / 2), sp = std::sin(pitch_deg * DEG / 2);
-  double cr = std::cos(roll_deg * DEG / 2), sr = std::sin(roll_deg * DEG / 2);
-  return {sr * cp * cy - cr * sp * sy,
-    cr * sp * cy + sr * cp * sy,
-    cr * cp * sy - sr * sp * cy,
-    cr * cp * cy + sr * sp * sy};
+  const double cy = std::cos(yaw_deg * DEG / 2), sy = std::sin(yaw_deg * DEG / 2);
+  const double cp = std::cos(pitch_deg * DEG / 2), sp = std::sin(pitch_deg * DEG / 2);
+  const double cr = std::cos(roll_deg * DEG / 2), sr = std::sin(roll_deg * DEG / 2);
+  // about x, then y; and the yaw in front
+  const double x = sp * cr, y = cp * sr, z = sp * sr, w = cp * cr;
+  return {cy * x - sy * y, cy * y + sy * x, cy * z + sy * w, cy * w - sy * z};
 }
 
 std::array<double, 3> body_rate(const std::array<double, 4> & a, const std::array<double, 4> & b, double dt)
@@ -111,6 +110,14 @@ std::array<double, 3> body_rate(const std::array<double, 4> & a, const std::arra
   double s = std::sqrt(x * x + y * y + z * z);
   double k = s < 1e-12 ? 2.0 / dt : 2.0 * std::atan2(s, w) / (s * dt);
   return {x * k, y * k, z * k};
+}
+
+std::array<double, 3> gravity(const std::array<double, 4> & q)
+{
+  constexpr double G = G_PER_MG * 1000.0;
+  return {2.0 * (q[0] * q[2] - q[3] * q[1]) * G,
+    2.0 * (q[1] * q[2] + q[3] * q[0]) * G,
+    (1.0 - 2.0 * (q[0] * q[0] + q[1] * q[1])) * G};
 }
 
 }  // namespace bno08x_rvc

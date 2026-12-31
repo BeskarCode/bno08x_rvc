@@ -14,6 +14,7 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(sensor_msgs REQUIRED)
+find_package(std_srvs REQUIRED)
 find_package(Threads REQUIRED)
 
 # the frame parser and the maths, without ROS
@@ -21,7 +22,7 @@ add_library(rvc STATIC src/rvc.cpp)
 target_include_directories(rvc PUBLIC include)
 
 add_executable(bno08x_rvc_node src/bno08x_rvc_node.cpp src/serial_reader.cpp)
-target_link_libraries(bno08x_rvc_node rvc rclcpp::rclcpp ${sensor_msgs_TARGETS} Threads::Threads)
+target_link_libraries(bno08x_rvc_node rvc rclcpp::rclcpp ${sensor_msgs_TARGETS} ${std_srvs_TARGETS} Threads::Threads)
 
 install(TARGETS bno08x_rvc_node DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})
